@@ -8,7 +8,7 @@
 clear;
 
 %% ---- 1. Load Data -------------------------------------------------------
-csvFile = 'Left_edge_data_V2'; % %input file name % 
+csvFile = ''; % %input file name % 
 
 opts = detectImportOptions(csvFile);
 opts.SelectedVariableNames = opts.VariableNames([2, 3, 4, 7, 9]); %if appropriate change column numbers here, based on FIJI output.

@@ -8,7 +8,7 @@
 clear;
 
 %% ---- 1. Load Data -------------------------------------------------------
-csvFile = ''; % %input file name % 
+csvFile = ''; % %input csv file name % 
 
 opts = detectImportOptions(csvFile);
 opts.SelectedVariableNames = opts.VariableNames([2, 3, 4, 7, 9]); %if appropriate change column numbers here, based on FIJI output.
@@ -28,10 +28,10 @@ end
 
 %% bin y coordinates
 i=1;
-j=10; %set group size of 10 microns
-yMin_f  = min(T.Y); % find minmum y value- already set to microns
+j=10; %set group size to 10 microns
+yMin_f  = min(T.Y); % find minmum y value- already scaled to microns
 yMax_f  = max(T.Y); % find maximum y value - already scaled to microns
-yRound2=ceil(yMax_f/10)*10; % rounds up to nearest 10 max y value to allocate data to correct group
+yRound2=ceil(yMax_f/10)*10; % rounds up to nearest 10 max y-value to allocate data to correct group
 edges_f=i:j:yRound2; %creates evenly spaced groups of 10 microns 
 yCentres_f = (edges_f(1:end-1) + edges_f(2:end)) / 2;
 [~,n] = size(edges_f);
@@ -52,14 +52,14 @@ for g = 1:numGroups
     cG   = T.Circularity(mask); 
     n_slices = slicesPerGroup(g);
     xG       = T.X(mask); 
-    pG = sqrt((4*pi*aG) ./ cG); %calculate the perimeter using Equation 1 in the main body of the text
+    pG = sqrt((4*pi*aG) ./ cG); %calculate the perimeter using Equation 1 from the main body of the text
 
     for b = 1:numYBins2
         inBin = yG >= edges_f(b) & yG < edges_f(b+1); %determine if y data set falls within current bin
         nBin  = sum(inBin);          
         if nBin > 0
-            medianArea_f(b, g)    = median(aG(inBin)); %if in bin find median size
-            medianCirc_f(b, g)    = median(cG(inBin)); %determine circularity
+            medianArea_f(b, g)    = median(aG(inBin)); %if in bin, find median area
+            medianCirc_f(b, g)    = median(cG(inBin)); %determine median circularity
             CellLumenCountRaw_f(b, g)  = nBin;              %count number of entries in bin
             CellLumenCountNorm_f(b, g) = nBin / n_slices; %normalise count by number of slices to account for bins with less slices- should only affect last bin
             medianPerimeter_f(b, g) = median(pG(inBin), 'omitnan');
@@ -78,7 +78,7 @@ end
 maxZ = 2000* 0.65; %max number of projections * 0.65 microns scale- converting z-stack position into microns
 cmap = parula(256);% 
 %manually set the background tissue regions e.g. strands, sclereid, brown tissue etc. by looking at the FIJI data. Setting the x and y position boundaries on the plot.
-xStrands = [0 0 214 214];
+xStrands = [0 0 214 214]; %set x-coords of strands, brown tissue and sclereid based on fiji data, this is used for background colour plotting
 xBrown = [214 214 414 414];
 xSclereid = [414 414 1000 1000];
 ay = [0 300 300 0];
